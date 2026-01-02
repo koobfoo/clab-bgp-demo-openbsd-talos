@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: cluster-wide
+  namespace: kube-system
+  labels:
+    gateway: active
+spec:
+  gatewayClassName: cilium
+  infrastructure:
+    labels:
+      gateway: active
+  listeners:
+  - protocol: HTTP
+    port: 80
+    name: http
+    allowedRoutes:
+      namespaces:
+        from: All

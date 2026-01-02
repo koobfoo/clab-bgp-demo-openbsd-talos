@@ -1,0 +1,15 @@
+cluster:
+  network:
+    cni:
+      name: none
+  proxy:
+    disabled: true
+machine:
+  network:
+    interfaces:
+      - interface: eth1
+        addresses:
+          - 172.16.1.12/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 172.16.1.254

@@ -1,0 +1,85 @@
+name: bgp-demo
+
+topology:
+  nodes:
+    openbsd:
+      kind: openbsd
+      image: vrnetlab/openbsd_openbsd:7.8
+    # Running Talos in Docker Manually (https://tinyurl.com/talos-docker)
+    talos-c1:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/c1/state:/system/state
+        - ./data/c1/var:/var
+        - ./data/c1/cni:/etc/cni
+        - ./data/c1/kube:/etc/kubernetes
+        - ./data/c1/kube-libexec:/usr/libexec/kubernetes
+        - ./data/c1/opt:/opt
+        - ./data/c1/run:/run
+        - ./data/c1/system:/system
+        - ./data/c1/tmp:/tmp
+    talos-w1:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/w1/state:/system/state
+        - ./data/w1/var:/var
+        - ./data/w1/cni:/etc/cni
+        - ./data/w1/kube:/etc/kubernetes
+        - ./data/w1/kube-libexec:/usr/libexec/kubernetes
+        - ./data/w1/opt:/opt
+        - ./data/w1/run:/run
+        - ./data/w1/system:/system
+        - ./data/w1/tmp:/tmp
+    talos-w2:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/w2/state:/system/state
+        - ./data/w2/var:/var
+        - ./data/w2/cni:/etc/cni
+        - ./data/w2/kube:/etc/kubernetes
+        - ./data/w2/kube-libexec:/usr/libexec/kubernetes
+        - ./data/w2/opt:/opt
+        - ./data/w2/run:/run
+        - ./data/w2/system:/system
+        - ./data/w2/tmp:/tmp
+    talos-w3:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/w3/state:/system/state
+        - ./data/w3/var:/var
+        - ./data/w3/cni:/etc/cni
+        - ./data/w3/kube:/etc/kubernetes
+        - ./data/w3/kube-libexec:/usr/libexec/kubernetes
+        - ./data/w3/opt:/opt
+        - ./data/w3/run:/run
+        - ./data/w3/system:/system
+        - ./data/w3/tmp:/tmp
+    bgp-demo-br0:
+      kind: bridge
+
+  links:
+    - endpoints: ["openbsd:eth1", "bgp-demo-br0:eth1"]
+    - endpoints: ["talos-c1:eth1", "bgp-demo-br0:eth2"]
+    - endpoints: ["talos-w1:eth1", "bgp-demo-br0:eth3"]
+    - endpoints: ["talos-w2:eth1", "bgp-demo-br0:eth4"]
+    - endpoints: ["talos-w3:eth1", "bgp-demo-br0:eth5"]

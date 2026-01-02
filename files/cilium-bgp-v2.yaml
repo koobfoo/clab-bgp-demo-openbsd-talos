@@ -1,0 +1,53 @@
+apiVersion: cilium.io/v2
+kind: CiliumBGPPeerConfig
+metadata:
+  name: openbsd-peer-config
+spec:
+  ebgpMultihop: 1
+  families:
+    - afi: ipv4
+      safi: unicast
+      advertisements:
+        matchLabels:
+          advertise: "true"
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPAdvertisement
+metadata:
+  name: bgp-advertisements
+  labels:
+    advertise: "true"
+spec:
+  advertisements:
+    - advertisementType: "PodCIDR"
+      attributes:
+        communities:
+          standard: ["65432:200"]
+    - advertisementType: "Service"
+      service:
+        addresses:
+          - LoadBalancerIP
+      selector:
+        matchLabels:
+          gateway: active
+      attributes:
+        communities:
+          standard: ["65432:100"]
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata:
+  name: cilium-bgp-config
+spec:
+  nodeSelector:
+    matchLabels:
+      bgp: active
+  bgpInstances:
+    - name: "instance-65432"
+      localASN: 65432
+      peers:
+        - name: "openbsd-router"
+          peerAddress: 172.16.1.254
+          peerASN: 65432
+          peerConfigRef:
+            name: "openbsd-peer-config"
